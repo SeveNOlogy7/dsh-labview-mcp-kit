@@ -3,6 +3,18 @@
 The bundle's own version. The LabVIEW MCP runtime it installs is pinned separately
 (`PIN.version` in [`lib/runtime.js`](lib/runtime.js), currently v3.2.6).
 
+## 1.1.1 — 2026-11-28
+
+### Fixed
+
+- **The settings page came back 404 after a restart.** The route asked the host for its
+  `connection` service once, during activation, and gave up when the answer was "not yet":
+  the web app mounts that service from its own rows, so any bundle-order shift (installing
+  another plugin is enough) can activate this bundle first, and the page then belonged to a
+  process that never registered it. The registration now also waits for the service through
+  `inject`, and `labview_mcp_status` reports the state it really reached, including a late
+  registration.
+
 ## 1.1.0 — 2026-11-28
 
 ### Added

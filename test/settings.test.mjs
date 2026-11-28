@@ -247,4 +247,49 @@ describe('payload and route', () => {
       assert.equal(registerSettingsRoute({ ctx: { get: () => undefined }, paths: layout(dir), warn: () => {} }), undefined)
     })
   })
+
+  // A restart can activate this row before the web app mounts `connection`.
+  // Reading the service once then loses the page for the life of the process,
+  // so the registration has to wait for the service instead.
+  it('registers when the connection service arrives after activation', async () => {
+    await withTempDir(async (dir) => {
+      const paths = layout(dir)
+      /** @type {any[]} */
+      const specs = []
+      /** @type {string[]} */
+      const states = []
+      let deliver
+      const ctx = {
+        get: () => undefined,
+        inject: (names, callback) => {
+          assert.deepEqual(names, ['connection'])
+          deliver = () =>
+            callback({
+              get: (name) => (name === 'connection' ? { fetch: { register: (spec) => (specs.push(spec), () => specs.pop()) } } : undefined),
+            })
+          return () => {}
+        },
+      }
+      const dispose = registerSettingsRoute({ ctx, paths, warn: () => {}, onStatus: (state) => states.push(state) })
+      assert.equal(dispose, undefined)
+      assert.deepEqual(specs, [])
+      deliver()
+      assert.equal(specs.length, 1)
+      assert.equal(specs[0].path, SETTINGS_ROUTE)
+      assert.deepEqual(states, [`registered (POST ${SETTINGS_ROUTE}), after waiting for the connection service`])
+    })
+  })
+
+  it('reports the missing channel when the arrived service has no route registrar', async () => {
+    await withTempDir(async (dir) => {
+      /** @type {string[]} */
+      const states = []
+      const ctx = {
+        get: () => undefined,
+        inject: (names, callback) => (callback({ get: () => undefined }), () => {}),
+      }
+      registerSettingsRoute({ ctx, paths: layout(dir), warn: () => {}, onStatus: (state) => states.push(state) })
+      assert.deepEqual(states, ['not registered — this host has no connection.fetch route service'])
+    })
+  })
 })
