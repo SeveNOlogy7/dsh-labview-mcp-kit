@@ -200,4 +200,29 @@ describe('package manifest', () => {
       assert.equal(forbidden.test(svg), false, `preview.svg must not contain ${forbidden}`)
     }
   })
+
+  it('pins the release workflow to a tag and to npm trusted publishing', () => {
+    const workflow = fs.readFileSync(path.join(packageRoot, '.github', 'workflows', 'publish.yml'), 'utf8')
+    assert.match(workflow, /^name: publish$/m)
+    assert.match(workflow, /tags:\n\s+- 'v\*'/, 'the workflow must trigger on version tags')
+    assert.match(workflow, /id-token: write/, 'trusted publishing needs the OIDC permission')
+    assert.match(workflow, /if: startsWith\(github\.ref, 'refs\/tags\/v'\)/)
+    assert.match(workflow, /run: npm publish --access public --provenance/)
+    assert.match(workflow, /runs-on: windows-latest/, 'the gates must run where the bundle runs')
+    for (const job of ['verify', 'publish', 'dry-run', 'release']) {
+      assert.match(workflow, new RegExp(`^  ${job}:`, 'm'), `job ${job} is missing`)
+    }
+  })
+
+  it('keeps the browser half on the package version', () => {
+    const ui = JSON.parse(fs.readFileSync(path.join(packageRoot, 'ui', 'package.json'), 'utf8'))
+    assert.equal(ui.version, manifest.version, 'ui/package.json must track the root version')
+  })
+
+  it('documents the release path', () => {
+    const doc = fs.readFileSync(path.join(packageRoot, 'docs', 'releasing.md'), 'utf8')
+    assert.match(doc, /npm trust github dsh-labview-mcp-kit/)
+    assert.match(doc, /publish\.yml/)
+    assert.match(doc, /two days/)
+  })
 })

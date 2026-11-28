@@ -248,18 +248,23 @@ cordis.patch.yml      the two rows the harness loads
 lib/index.js          host plugin: tools, doctor surfaces, reveal gate, provisioning kick-off
 lib/agents.js         the eight role agents, their documents and prompt envelope
 lib/doctor.js         the twelve checks, the probe and the report
+lib/settings.js       the settings route, the pin store and the model catalog
 lib/home.js           DSH home resolution, shared with the patch expression
 lib/runtime.js        pin, download, digest check, extraction
 lib/launcher.js       launcher + runtime.json writer
 lib/download.js       redirect-following download with a digest
 lib/launch-template.mjs  the stdio shim that gets copied into the DSH home
+ui/                   the browser half: client.js (settings page) + its own package.json
 skills/labview-mcp-doctor/SKILL.md  the model-facing doctor skill
 locale/{en,zh}.json   plugin-page title and description
 LICENSE               MIT, plus the note that the runtime is upstream's
 README.zh.md          Chinese README
+CHANGELOG.md          release notes
 docs/DETAIL.md        the one-image detail page (DETAIL.zh.md for Chinese)
+docs/releasing.md     the release path: gates, tag, trusted publishing
 scripts/verify-runtime.mjs  provision + handshake check for one DSH home
-test/                 node --test suites for the patch, the runtime, the shim, the plugin, its lifecycle, the eight role agents and the doctor
+.github/workflows/publish.yml  CI: verify on Windows, publish on a v* tag
+test/                 node --test suites for the patch, the runtime, the shim, the plugin, its lifecycle, the eight role agents, the doctor, the settings store and the page
 ```
 
 Run `npm test` (or `node --test "test/**/*.test.mjs"`) — no network, no DSH and
@@ -273,6 +278,27 @@ node scripts/verify-runtime.mjs                                  # the real DSH 
 node scripts/verify-runtime.mjs --home .tmp/home --zip release.zip
 node scripts/verify-runtime.mjs --url https://…/labview-mcp.zip --sha256 <hex>
 ```
+
+## Releasing
+
+`1.0.0` was published by hand; every later version is published by
+`.github/workflows/publish.yml` when a `v*` tag is pushed:
+
+```
+npm version patch --no-git-tag-version   # and bump ui/package.json to match
+$EDITOR CHANGELOG.md
+npm test && npm pack --dry-run
+git commit -am "release: 1.1.1" && git push origin main
+git tag v1.1.1 && git push origin v1.1.1
+```
+
+The workflow verifies on Windows (where this bundle actually runs), refuses a
+tag that disagrees with `package.json`, publishes with `--provenance` through
+npm Trusted Publishing (no token in the repository), and opens a GitHub
+release. The one-time binding is
+`npm trust github dsh-labview-mcp-kit --file publish.yml --repo SeveNOlogy7/dsh-labview-mcp-kit --allow-publish`;
+a new binding must complete its first publish within two days.
+Full path, including the token alternative: [docs/releasing.md](docs/releasing.md).
 
 ## Credits
 

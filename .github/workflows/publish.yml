@@ -1,0 +1,122 @@
+name: publish
+
+# Publishes this package to npm when a version tag is pushed.
+#
+# `verify` is the quality gate and runs on every trigger; `publish` adds the
+# release-readiness checks and runs only for a `v*` tag, so a tag can never ship
+# a tree that fails its own checks.
+#
+# verify runs on Windows on purpose: the bundle provisions a Windows-only
+# LabVIEW MCP runtime, its path handling, its launcher teardown and parts of the
+# suite (`zip`, `%SystemRoot%\System32\tar.exe`, `Compress-Archive`) are
+# Windows-shaped, and a green Linux run would say nothing about the platform
+# that actually runs it. `publish` itself is platform-neutral and stays on
+# Ubuntu so the shell steps are plain bash.
+#
+# Authentication is npm Trusted Publishing (OIDC) — the publish job requests an
+# OIDC token and npm exchanges it for a short-lived publish credential. No npm
+# token is stored in this repository. That requires a one-time binding on
+# npmjs.com: the package's Settings → Trusted Publisher must name this
+# repository and `publish.yml`. A package cannot be bound before it exists, so
+# the very first version (1.0.0) was published by hand; see docs/releasing.md.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Run the gates and `npm publish --dry-run` without publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write # npm Trusted Publishing and provenance
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      # package.json requires node >=22.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Tests
+        run: npm test
+      - name: Packed file list
+        run: npm pack --dry-run
+
+  publish:
+    name: Publish
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - name: Tag matches the package version
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="${GITHUB_REF_NAME#v}"
+          echo "package.json: $version / tag: $tag"
+          if [ "$version" != "$tag" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+      - name: Refuse a private package
+        run: |
+          node -e "if (require('./package.json').private === true) { console.error('::error::package.json is private; npm publish would be refused'); process.exit(1) }"
+      # Trusted Publishing needs npm >= 11.5.1, and Node 22 still ships npm 10.
+      - run: npm install -g npm@^11.5.1
+      # The first version was published by hand, and a re-run of a release must
+      # not fail on an immutable version, so an existing version skips the
+      # publish and still lets the release job run.
+      - name: Is this version already published?
+        id: published
+        run: |
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      # No registry-url and no NODE_AUTH_TOKEN: npm detects GitHub Actions,
+      # requests the OIDC token this job is granted, and uses it directly.
+      # A token-based alternative is documented in docs/releasing.md.
+      - name: Publish with provenance
+        if: steps.published.outputs.exists == 'false'
+        run: npm publish --access public --provenance
+      - name: Already on the registry
+        if: steps.published.outputs.exists == 'true'
+        run: echo "::notice::this version is already published; skipping npm publish"
+
+  dry-run:
+    name: Dry run
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.dry-run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+      - run: npm publish --dry-run --access public
+
+  release:
+    name: GitHub release
+    needs: publish
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the release for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag

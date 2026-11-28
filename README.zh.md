@@ -195,17 +195,25 @@ patch 行配置中的 `reveal`：
 
 ```
 package.json          dsh.bundle.patch, exports, files
-cordis.patch.yml      the two rows the harness loads
+cordis.patch.yml      the rows the harness loads
 lib/index.js          host plugin: tools, reveal gate, provisioning kick-off
+lib/agents.js         the eight role agents, their documents and prompt envelope
+lib/doctor.js         the twelve checks, the probe and the report
+lib/settings.js       the settings route, the pin store and the model catalog
 lib/home.js           DSH home resolution, shared with the patch expression
 lib/runtime.js        pin, download, digest check, extraction
 lib/launcher.js       launcher + runtime.json writer
 lib/download.js       redirect-following download with a digest
 lib/launch-template.mjs  the stdio shim that gets copied into the DSH home
+ui/client.js          the settings page (browser half, own package.json)
+skills/labview-mcp-doctor/SKILL.md  the model-facing doctor skill
 locale/{en,zh}.json   plugin-page title and description
+CHANGELOG.md          release notes
 docs/DETAIL.md        the one-image detail page (DETAIL.zh.md for Chinese)
+docs/releasing.md     the release path: gates, tag, trusted publishing
 scripts/verify-runtime.mjs  provision + handshake check for one DSH home
-test/                 node --test suites for the patch, the runtime, the shim, the plugin and its lifecycle
+.github/workflows/publish.yml  CI: verify on Windows, publish on a v* tag
+test/                 node --test suites for the patch, the runtime, the shim, the plugin, its lifecycle, the agents, the doctor and the settings page
 ```
 
 运行 `npm test`（或 `node --test "test/**/*.test.mjs"`）—— 不需要网络、DSH 或 LabVIEW。
@@ -217,6 +225,30 @@ node scripts/verify-runtime.mjs                                  # the real DSH 
 node scripts/verify-runtime.mjs --home .tmp/home --zip release.zip
 node scripts/verify-runtime.mjs --url https://…/labview-mcp.zip --sha256 <hex>
 ```
+
+## 发布
+
+`1.0.0` 是手动发布的；之后的每个版本由 `.github/workflows/publish.yml` 在推送
+`v*` 标签时发布：
+
+```
+npm version patch --no-git-tag-version   # 同时把 ui/package.json 改成同一版本
+$EDITOR CHANGELOG.md
+npm test && npm pack --dry-run
+git commit -am "release: 1.1.1" && git push origin main
+git tag v1.1.1 && git push origin v1.1.1
+```
+
+工作流在 Windows 上跑门禁（这个 bundle 真正运行的地方），拒绝与 `package.json`
+版本不一致的标签，通过 npm Trusted Publishing（仓库里不存 token）以
+`--provenance` 发布，并为该标签创建 GitHub release。一次性绑定：
+
+```
+npm trust github dsh-labview-mcp-kit --file publish.yml --repo SeveNOlogy7/dsh-labview-mcp-kit --allow-publish
+```
+
+新绑定必须在两天内完成第一次成功发布，否则会过期。完整流程（含 token 备选方案）
+见 [docs/releasing.md](docs/releasing.md)。
 
 ## 致谢
 
