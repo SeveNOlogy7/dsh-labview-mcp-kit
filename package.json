@@ -1,7 +1,6 @@
 {
   "name": "dsh-labview-mcp-kit",
-  "version": "1.0.0",
-  "description": "LabVIEW MCP for DeepSeek Harness: provisions the pinned upstream labview-mcp server, mounts it as mcp__labview__ tools, and reveals their schemas on demand.",
+  "version": "1.1.0",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
@@ -20,7 +19,9 @@
     "README.md",
     "README.zh.md",
     "scripts",
-    "skills"
+    "skills",
+    "ui",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=22"
@@ -43,14 +44,15 @@
     "mcp",
     "model-context-protocol"
   ],
-  "author": "SeveNOlogy7",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SeveNOlogy7/dsh-labview-mcp-kit.git"
+    "url": "https://github.com/SeveNOlogy7/dsh-labview-mcp-kit.git"
   },
+  "homepage": "https://github.com/SeveNOlogy7/dsh-labview-mcp-kit#readme",
   "bugs": {
     "url": "https://github.com/SeveNOlogy7/dsh-labview-mcp-kit/issues"
   },
-  "homepage": "https://github.com/SeveNOlogy7/dsh-labview-mcp-kit#readme"
+  "description": "LabVIEW MCP for DeepSeek Harness: provisions the pinned upstream labview-mcp server, mounts it as mcp__labview__ tools, and reveals their schemas on demand.",
+  "author": "SeveNOlogy7"
 }

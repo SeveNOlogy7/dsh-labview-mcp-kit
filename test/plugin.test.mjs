@@ -8,6 +8,7 @@ import path from 'node:path'
 import { describe, it } from 'node:test'
 import { CORE_TOOLS, LABVIEW_AGENTS, agentDocumentPath, agentDocuments, apply, composeAgentPrompt, readAgentDocument } from '../lib/index.js'
 import { layout } from '../lib/home.js'
+import { readPreferences, writePreferences } from '../lib/settings.js'
 import { fakeAgent, fakeHost, fakeSubagents, withDshHome, withTempDir } from './helpers.mjs'
 
 const STATUS = 'mcp__labview__lvai_status'
@@ -194,8 +195,30 @@ describe('reporting', () => {
     })
   })
 
-  it('says the bridge has not connected when no schema exists', async () => {
+  // A settings page that never appeared is invisible everywhere else, so the
+  // status report has to say which of the two states the host is in.
+  it('reports the settings route as registered when the host has one', async () => {
     await withTempDir(async (dir) => {
+      const host = await bootInto(fakeHost({ routes: true }), dir, { autoProvision: false })
+      const value = host.registered.get('labview_mcp_status').execute()
+      assert.equal(value.settingsPage.route, '/api/labview/settings')
+      assert.equal(value.settingsPage.state, 'registered (POST /api/labview/settings)')
+      assert.match(value.text, /settings page\s+: registered \(POST \/api\/labview\/settings\)/)
+      assert.equal(host.routes.length, 1, 'exactly one route per activation')
+      assert.equal(host.routes[0].path, '/api/labview/settings')
+    })
+  })
+
+  it('reports the settings route as unavailable without a browser channel', async () => {
+    await withTempDir(async (dir) => {
+      const host = await bootInto(fakeHost(), dir, { autoProvision: false })
+      const value = host.registered.get('labview_mcp_status').execute()
+      assert.equal(value.settingsPage.state, 'not registered — this host has no connection.fetch route service')
+      assert.match(value.text, /settings page\s+: not registered — this host has no connection\.fetch route service/)
+    })
+  })
+
+  it('says the bridge has not connected when no schema exists', async () => {    await withTempDir(async (dir) => {
       const host = await bootInto(fakeHost(), dir, { autoProvision: false })
       const value = host.registered.get('labview_mcp_status').execute()
       assert.equal(value.bridge.toolCount, 0)
@@ -285,8 +308,34 @@ describe('labview agents', () => {
     })
   })
 
-  it('rejects an unknown role without starting a child', async () => {
+  it('sends no agentOptions when the role is not pinned', async () => {
     await withTempDir(async (dir) => {
+      const subagents = fakeSubagents()
+      const host = await bootInto(fakeHost({ subagents }), dir, { autoProvision: false })
+      writeRuntimeAgents(dir)
+      await delegate(host, { agent: CARAYA, prompt: 'write tests' })
+      assert.equal(subagents.calls.length, 1)
+      // Present-but-undefined would still create the key, and DSH would treat it
+      // as an explicit choice instead of inheriting.
+      assert.equal('agentOptions' in subagents.calls[0], false)
+    })
+  })
+
+  it('passes the pinned model as agentOptions', async () => {
+    await withTempDir(async (dir) => {
+      const subagents = fakeSubagents()
+      const host = await bootInto(fakeHost({ subagents }), dir, { autoProvision: false })
+      const paths = writeRuntimeAgents(dir)
+      writePreferences(paths, { [CARAYA]: { provider: 'deepseek', model: 'deepseek-chat' } })
+      await delegate(host, { agent: CARAYA, prompt: 'write tests' })
+      assert.deepEqual(subagents.calls[0].agentOptions, { provider: 'deepseek', model: 'deepseek-chat' })
+      // The pin is per role: another role must still inherit.
+      await delegate(host, { agent: 'labview-vi-generator', prompt: 'build it' })
+      assert.equal('agentOptions' in subagents.calls[1], false)
+    })
+  })
+
+  it('rejects an unknown role without starting a child', async () => {    await withTempDir(async (dir) => {
       const subagents = fakeSubagents()
       const host = await bootInto(fakeHost({ subagents }), dir, { autoProvision: false })
       writeRuntimeAgents(dir)

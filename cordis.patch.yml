@@ -45,3 +45,11 @@
           initialDelayMs: 500
           maxDelayMs: 15000
           maxAttempts: 30
+    # The settings page. It lives in `ui/` with its own package.json because the
+    # client-modules scan reads `dsh.client` from the package the row names, and
+    # this file's package declares no browser half; a row naming it would render
+    # nothing. The relative specifier is resolved against THIS file's directory,
+    # so it must keep pointing at the entry file (a directory would be rejected
+    # by Node's ESM resolver and leave the row permanently inactive).
+    - id: labview-mcp-ui
+      name: './ui/index.js'

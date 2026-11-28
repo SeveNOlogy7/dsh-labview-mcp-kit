@@ -121,6 +121,36 @@ What that means in practice:
   as prose; what a child can actually call is still decided by the reveal gate
   and by its preset.
 
+## Settings page
+
+**Settings → LabVIEW MCP.** It shows the same twelve checks the doctor prints —
+in dependency order, with a `HEALTHY` / `USABLE` / `BROKEN` verdict — and lets
+you pin a model per role.
+
+| Part | What it does |
+|---|---|
+| Status card | The doctor's checks, verbatim, plus a `probe` checkbox that really starts the server once and a re-check button. |
+| Roles table | One row per role: its purpose, the model it currently inherits, and two selects (provider, then that provider's models). `Save` writes the pin, `Reset` removes it so the role inherits again. |
+| Footer | Where the pins live and how many roles are pinned. |
+
+`labview_mcp_status` reports whether the page's route actually registered
+(`settings page  : registered (POST /api/labview/settings)`, or the reason it did
+not), because a page that silently never appeared is otherwise impossible to
+diagnose from the outside.
+
+Pins are stored in `<DSH home>/labview-mcp/agents.json` and read on **every**
+`labview_agent` call, so a change applies to the next delegation without a
+restart. A pin is `{provider, model}` and is rejected unless both are in the
+live catalog the page loaded; the error names the providers and models that do
+exist. Leaving a role on `(inherit)` sends no `agentOptions` at all, so the child
+keeps composing from the parent's model.
+
+The page is a browser companion, not a new source of truth: the same state is
+reported by `labview_mcp_status` (`agent models : N of 8 pinned`) and can be
+inspected in `agents.json`. Its requests go to `POST /api/labview/settings` on
+DSH's authenticated channel; the page never builds a URL itself, which is why it
+also works when DSH is reached through a tunnel.
+
 ## Reveal policy
 
 `reveal` in the patch row's config:

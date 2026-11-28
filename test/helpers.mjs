@@ -45,7 +45,7 @@ export async function withDshHome(dir, run) {
  * behaves like the real one and only calls back once EVERY requested name
  * resolves — a two-service injection must not fire early.
  *
- * @param {{ bridged?: string[], subagents?: any }} [options]
+ * @param {{ bridged?: string[], subagents?: any, routes?: boolean }} [options]
  */
 export function fakeHost(options = {}) {
   /** @type {Map<string, any>} */
@@ -91,6 +91,24 @@ export function fakeHost(options = {}) {
   const services = { tools, agents: { list: () => [] } }
   if (subagents !== null) services.subagents = subagents
 
+  // `routes: true` mounts the browser route service, so a test can tell the
+  // "page registered" report apart from the "no browser channel" one.
+  /** @type {any[]} */
+  const routes = []
+  if (options.routes === true) {
+    services.connection = {
+      fetch: {
+        register: (definition) => {
+          routes.push(definition)
+          return () => {
+            const index = routes.indexOf(definition)
+            if (index >= 0) routes.splice(index, 1)
+          }
+        },
+      },
+    }
+  }
+
   const ctx = {
     logger: () => ({ warn: (message) => warnings.push(String(message)) }),
     on: (event, handler) => {
@@ -109,7 +127,7 @@ export function fakeHost(options = {}) {
     registered.set(name, { name, description: `bridged ${name}` })
   }
 
-  return { ctx, registered, restrictions, guards, handlers, warnings, subagents, services }
+  return { ctx, registered, restrictions, guards, handlers, warnings, subagents, services, routes }
 }
 
 /**

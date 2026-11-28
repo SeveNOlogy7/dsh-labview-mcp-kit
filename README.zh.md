@@ -53,6 +53,7 @@ dsh-labview-mcp-kit
 | `labview_mcp_install` | 下载、校验并解包固定版本的发布包。幂等；`waitMs` 限定等待时间（默认 60 s），下载在后台继续。`force` 强制重装。 |
 | `labview_tools` | 为本会话揭示桥接能力：`names` 指定具体工具，`query` 按关键字，`all: true` 为整个目录，不带参数则为推荐集合。 |
 | `labview_agent` | 把一个 LabVIEW 任务交给八个上游角色 agent 之一（`labview-vi-generator`、`labview-vi-editor`、`labview-class-generator`、`labview-caraya-unit-test`、`labview-lunit-unit-test`、`labview-vitester-unit-test`、`labview-doc-generator`、`labview-dqmh-module`），以真实子 agent 形式运行。 |
+| `labview_mcp_doctor` | 按依赖顺序的十二项检查 —— 状态目录、启动器、运行库、pin、`VERSION.txt`、安装锁、残留、下载缓存、角色文档、子 agent 提供方、桥接、真实握手 —— 并针对第一处失败给出一个 `next:` 动作。除创建状态目录外只读；`probe: false` 跳过启动服务器。 |
 
 其余一切以 `mcp__labview__<tool>` 形式提供 —— `lvai_status`、`lvai_describe_vi`、
 `lvai_generate_vi`、`pylv_*` 等。不带参数调用 `labview_tools` 可查看当前可用的工具。
@@ -86,6 +87,30 @@ labview_agent(agent: "labview-vi-generator", prompt: "…paths, target folder, .
   工具结果中返回，用 `send_message(agent: <name>, …)` 续接同一个子 agent。
 - **允许列表是指导，不是策略。** 上游的 `tools:` 列表以散文形式给出；子 agent 实际能调用什么
   仍由揭示门控和它的 preset 决定。
+
+## 设置页
+
+**设置 → LabVIEW MCP。** 它显示与 doctor 相同的十二项检查（按依赖顺序，带
+`HEALTHY` / `USABLE` / `BROKEN` 结论），并允许为每个角色固定模型。
+
+| 部分 | 作用 |
+|---|---|
+| 状态卡 | doctor 的检查结果原样呈现，另有 `probe` 复选框（真正启动一次服务器握手）和重新检查按钮。 |
+| 角色表 | 每个角色一行：用途、当前继承的模型、两个下拉框（先选 provider，再选该 provider 的模型）。`Save` 写入固定项，`Reset` 删除它、恢复继承。 |
+| 页脚 | 固定项文件位置，以及已固定多少角色。 |
+
+固定项保存在 `<DSH home>/labview-mcp/agents.json`，并在**每次** `labview_agent`
+调用时读取，因此改动对下一次委派即刻生效，无需重启。固定项是 `{provider, model}`，
+两者都必须存在于页面加载到的实时目录中，否则会被拒绝，错误信息会列出实际可用的
+provider 与 model。保持在 `(inherit)` 的角色不会发送任何 `agentOptions`，子 agent 继续
+沿用父级的模型。
+
+设置页是浏览器端的伴侣，不是新的状态源：同样的状态由 `labview_mcp_status`
+（`agent models : N of 8 pinned`）报告，也可以直接查看 `agents.json`。页面请求发往
+DSH 已鉴权通道上的 `POST /api/labview/settings`；页面自己从不拼 URL，因此通过隧道
+访问 DSH 时同样可用。`labview_mcp_status` 还会报告页面路由是否真的注册成功
+（`settings page  : registered (POST /api/labview/settings)`，否则给出原因）——页面
+静默消失时，这是外部唯一能看到的线索。
 
 ## 揭示策略
 
