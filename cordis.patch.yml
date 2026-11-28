@@ -1,0 +1,47 @@
+# dsh-labview-mcp-kit — mount the LabVIEW MCP server through the in-box bridge.
+#
+# Two rows: the host plugin here, and the bridge that owns the MCP connection.
+# Row order carries no load semantics (activation is service-availability driven,
+# as dsh-base's own patch header says), but the plugin writes
+# <DSH home>/labview-mcp/launch.mjs at activation and the bridge retries for 15 s,
+# so the launcher is always there by the time a connection attempt succeeds.
+#
+# The bridge spawns that launcher, never the upstream executable directly: the
+# executable only exists after the runtime download and its absolute path differs
+# per machine.
+#
+# `command` is the host executable, not `node`: DSH may run as an Electron app
+# where nothing named `node` is on PATH, and ELECTRON_RUN_AS_NODE makes the same
+# command behave like the bundled Node in both cases. The launcher path is
+# computed from the environment, because a patch cannot import the plugin's own
+# helper module; `test/patch.test.mjs` evaluates this expression and compares it
+# with `launcherArgument()` so the two spellings cannot drift.
+- insert:
+    - id: labview-mcp-runtime
+      name: dsh-labview-mcp-kit
+      config:
+        reveal: core
+        autoProvision: true
+        # Also the tool namespace the bridge uses; a test ties the two together.
+        serverName: labview
+    - id: labview-mcp-bridge
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: labview
+        transport: stdio
+        # Quoted so both expressions are spelled the same way; the loader strips
+        # the tag and evaluates the scalar either way.
+        command: !!js 'process.execPath'
+        args:
+          - !!js '(function () { var e = process.env || {}; function t(v) { return v == null ? "" : String(v).trim() } var drive = t(e.HOMEDRIVE); var part = t(e.HOMEPATH); var os = typeof process.getBuiltinModule === "function" ? process.getBuiltinModule("node:os") : null; var home = t(e.USERPROFILE) || (drive !== "" && part !== "" ? drive + part : "") || t(e.HOME) || (os ? os.homedir() : ""); var raw = t(e.DSH_HOME); if (raw === "~") { raw = home } else if (raw.slice(0, 2) === "~/" || raw.slice(0, 2) === "~\\") { raw = home + raw.slice(1) } var base = raw === "" ? home + "/.dsh" : raw; return base.replace(/\\/g, "/") + "/labview-mcp/launch.mjs" })()'
+        env:
+          ELECTRON_RUN_AS_NODE: '1'
+        # lvai_generate_vi on a live LabVIEW regularly runs past two minutes.
+        toolCallTimeoutMs: 300000
+        startupTimeoutMs: 30000
+        failOnStartupError: false
+        reconnect:
+          enabled: true
+          initialDelayMs: 500
+          maxDelayMs: 15000
+          maxAttempts: 30

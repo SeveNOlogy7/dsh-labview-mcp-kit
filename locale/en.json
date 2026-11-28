@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LabVIEW MCP",
+    "description": "Drive a running LabVIEW from DeepSeek Harness: mounts the pinned labview-mcp release as mcp__labview__ tools, with only eight core tools visible and the rest revealed by labview_tools. Needs LabVIEW running; the first use downloads about 62 MB from GitHub into your DSH home. It also hands LabVIEW work to the eight upstream role agents (VI, class, Caraya/LUnit/VI Tester tests, docs, DQMH) as subagents. Turning it off removes those tools and keeps the download. /labview-mcp-doctor diagnoses a broken install check by check.",
+    "detail": "docs/DETAIL.md"
+  }
+}

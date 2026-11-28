@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-label="DeepSeek Harness, the DSH MCP bridge, the pinned labview-mcp release and LabVIEW in one chain, with most tool schemas hidden until revealed">
+  <rect width="640" height="300" rx="24" fill="#0d131c"/>
+
+  <!-- the chain: harness -> bridge -> server -> LabVIEW -->
+  <rect x="40" y="56" width="120" height="100" rx="16" fill="#17202c" stroke="#2b3a4e"/>
+  <rect x="76" y="84" width="48" height="34" rx="10" fill="#e8eef7"/>
+  <path d="M88 118l-4 12 14-12z" fill="#e8eef7"/>
+  <g fill="#17202c">
+    <circle cx="90" cy="101" r="3.2"/>
+    <circle cx="100" cy="101" r="3.2"/>
+    <circle cx="110" cy="101" r="3.2"/>
+  </g>
+
+  <rect x="184" y="56" width="120" height="100" rx="16" fill="#17202c" stroke="#2b3a4e"/>
+  <g fill="none" stroke="#8fb4d8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M228 86h-8v40h8"/>
+    <path d="M260 86h8v40h-8"/>
+    <path d="M238 106h12"/>
+  </g>
+
+  <rect x="328" y="56" width="120" height="100" rx="16" fill="#1c2431" stroke="#f2c31c"/>
+  <g>
+    <rect x="358" y="80" width="16" height="16" rx="4" fill="#41536b"/>
+    <rect x="382" y="80" width="16" height="16" rx="4" fill="#f2c31c"/>
+    <rect x="358" y="102" width="16" height="16" rx="4" fill="#41536b"/>
+    <rect x="382" y="102" width="16" height="16" rx="4" fill="#41536b"/>
+    <rect x="358" y="124" width="40" height="6" rx="3" fill="#2b3a4e"/>
+  </g>
+
+  <rect x="472" y="56" width="128" height="100" rx="16" fill="#121a24" stroke="#2b3a4e"/>
+  <rect x="490" y="72" width="92" height="68" rx="10" fill="#0f1620" stroke="#f2c31c"/>
+  <path d="M498 120l14-16 10 14 12-26 12 18 10-8 8 10" fill="none" stroke="#3ddc84" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g stroke="#3d5a7a" stroke-width="3" fill="none" stroke-linecap="round">
+    <path d="M162 106h14"/>
+    <path d="M306 106h14"/>
+    <path d="M450 106h14"/>
+  </g>
+  <g fill="#3d5a7a">
+    <path d="M176 100l10 6-10 6z"/>
+    <path d="M320 100l10 6-10 6z"/>
+    <path d="M464 100l10 6-10 6z"/>
+  </g>
+
+  <!-- the catalog: three tools visible, the rest hidden until labview_tools is called -->
+  <g>
+    <rect x="40" y="206" width="26" height="26" rx="7" fill="#1c2431" stroke="#f2c31c"/>
+    <rect x="76" y="206" width="26" height="26" rx="7" fill="#1c2431" stroke="#f2c31c"/>
+    <rect x="112" y="206" width="26" height="26" rx="7" fill="#1c2431" stroke="#f2c31c"/>
+    <g fill="#18212e" stroke="#22303f">
+      <rect x="148" y="206" width="26" height="26" rx="7"/>
+      <rect x="184" y="206" width="26" height="26" rx="7"/>
+      <rect x="220" y="206" width="26" height="26" rx="7"/>
+      <rect x="256" y="206" width="26" height="26" rx="7"/>
+      <rect x="292" y="206" width="26" height="26" rx="7"/>
+      <rect x="328" y="206" width="26" height="26" rx="7"/>
+    </g>
+    <g stroke="#3d5a7a" stroke-width="3" fill="none" stroke-linecap="round">
+      <path d="M360 219h18"/>
+    </g>
+    <path d="M378 213l8 6-8 6z" fill="#3d5a7a"/>
+    <rect x="382" y="206" width="26" height="26" rx="7" fill="#1c2431" stroke="#f2c31c"/>
+    <circle cx="432" cy="219" r="11" fill="none" stroke="#8fb4d8" stroke-width="3"/>
+    <path d="M440 227l8 8" stroke="#8fb4d8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

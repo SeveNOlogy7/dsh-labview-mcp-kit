@@ -1,0 +1,7 @@
+node_modules/
+.research/
+.omd/
+.tmp/
+*.log
+*.zip
+.env

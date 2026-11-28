@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "LabVIEW MCP",
+    "description": "在 DeepSeek Harness 里驱动正在运行的 LabVIEW：把固定版本的 labview-mcp 发布包挂载为 mcp__labview__ 工具，默认只显示 8 个核心工具，其余由 labview_tools 按需展开。需要 LabVIEW 处于运行状态；首次使用会从 GitHub 下载约 62 MB 到 DSH 主目录。还可把 LabVIEW 工作交给上游自带的八个角色子代理（VI、类、Caraya/LUnit/VI Tester 测试、文档、DQMH）。关闭该插件只移除这些工具，下载内容保留。/labview-mcp-doctor 逐项诊断安装问题。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
