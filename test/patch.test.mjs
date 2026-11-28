@@ -28,7 +28,9 @@ function jsExpressions(source) {
 }
 
 describe('cordis patch', () => {
-  const source = fs.readFileSync(path.join(packageRoot, 'cordis.patch.yml'), 'utf8')
+  // Normalise line endings: a Windows checkout may hand us CRLF, and every
+  // assertion below spells the file with `\n`.
+  const source = fs.readFileSync(path.join(packageRoot, 'cordis.patch.yml'), 'utf8').replace(/\r\n/g, '\n')
 
   it('declares both rows, the plugin before the bridge', () => {
     const runtime = source.indexOf('id: labview-mcp-runtime')
@@ -202,7 +204,9 @@ describe('package manifest', () => {
   })
 
   it('pins the release workflow to a tag and to npm trusted publishing', () => {
-    const workflow = fs.readFileSync(path.join(packageRoot, '.github', 'workflows', 'publish.yml'), 'utf8')
+    const workflow = fs
+      .readFileSync(path.join(packageRoot, '.github', 'workflows', 'publish.yml'), 'utf8')
+      .replace(/\r\n/g, '\n')
     assert.match(workflow, /^name: publish$/m)
     assert.match(workflow, /tags:\n\s+- 'v\*'/, 'the workflow must trigger on version tags')
     assert.match(workflow, /id-token: write/, 'trusted publishing needs the OIDC permission')

@@ -1,0 +1,11 @@
+# Keep the repository's text files LF in every checkout.
+#
+# The bundle, its patch and its tests are read as text by the harness and by the
+# suites; a CRLF checkout on a Windows runner turns a `\n` assertion into a CI
+# failure that never reproduces on the author's machine. Declaring LF here makes
+# the checkout deterministic instead of depending on the runner's `core.autocrlf`.
+* text=auto eol=lf
+
+# Binaries that must not be touched at all.
+*.png binary
+*.zip binary
