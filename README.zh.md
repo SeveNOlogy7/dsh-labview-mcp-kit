@@ -1,7 +1,7 @@
 # dsh-labview-mcp-kit
 
 一个 DeepSeek Harness bundle，通过内置的 `@deepseek-ai/dsh-mcp-client` 桥接，挂载上游
-[Zuehlke/labview-mcp](https://github.com/Zuehlke/labview-mcp) 服务器 —— 124 个用于驱动运行中
+[Zuehlke/labview-mcp](https://github.com/Zuehlke/labview-mcp) 服务器 —— 130 个用于驱动运行中
 LabVIEW 实例的工具。
 
 有两点使它不只是一段 JSON 配置：
@@ -9,7 +9,7 @@ LabVIEW 实例的工具。
 - **它负责安装服务器。** 桥接需要一个可执行文件，而发布包是 62 MB 的 Windows 二进制，不适合
   放在插件包内。bundle 会把固定的发布版本下载到 DSH home，在解包前校验其 SHA-256，并告知你
   这棵目录树来自哪个 pin。
-- **它不会把 124 个 schema 塞进每个请求。** 上游的 `tools/list` 有 282 kB，约 70k token。
+- **它不会把 130 个 schema 塞进每个请求。** 上游的 `tools/list` 有 295 kB，约 75k token。
   每个 `mcp__labview__*` 工具在会话显式揭示前都是隐藏的；核心集合（status、describe、
   inspect、open/close）保持可见，其余由 `labview_tools` 按名称或关键字揭示。
 
@@ -235,8 +235,8 @@ node scripts/verify-runtime.mjs --url https://…/labview-mcp.zip --sha256 <hex>
 npm version patch --no-git-tag-version   # 同时把 ui/package.json 改成同一版本
 $EDITOR CHANGELOG.md
 npm test && npm pack --dry-run
-git commit -am "release: 1.1.1" && git push origin main
-git tag v1.1.1 && git push origin v1.1.1
+git commit -am "release: 1.1.2" && git push origin main
+git tag v1.1.2 && git push origin v1.1.2
 ```
 
 工作流在 Windows 上跑门禁（这个 bundle 真正运行的地方），拒绝与 `package.json`

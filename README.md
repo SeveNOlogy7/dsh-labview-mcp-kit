@@ -1,7 +1,7 @@
 # dsh-labview-mcp-kit
 
 A DeepSeek Harness bundle that mounts the upstream [Zuehlke/labview-mcp](https://github.com/Zuehlke/labview-mcp)
-server — 124 tools for driving a running LabVIEW instance — through the in-box
+server — 130 tools for driving a running LabVIEW instance — through the in-box
 `@deepseek-ai/dsh-mcp-client` bridge.
 
 Two things make it more than a JSON snippet:
@@ -10,8 +10,8 @@ Two things make it more than a JSON snippet:
   archive is 62 MB of Windows binaries that has no business living in a plugin
   package. The bundle downloads the pinned release into the DSH home, checks its
   SHA-256 before unpacking anything, and tells you which pin produced the tree.
-- **It does not ship 124 schemas into every request.** Upstream's `tools/list`
-  is 282 kB, roughly 70k tokens. Every `mcp__labview__*` tool is hidden until a
+- **It does not ship 130 schemas into every request.** Upstream's `tools/list`
+  is 295 kB, roughly 75k tokens. Every `mcp__labview__*` tool is hidden until a
   session reveals it; a core set (status, describe, inspect, open/close) stays
   visible, and `labview_tools` reveals the rest by name or keyword.
 
@@ -74,7 +74,7 @@ the first `fail` is the cause and the rest are symptoms:
 ok    home       C:\\Users\\you\\.dsh\\labview-mcp
 ok    launcher   present (4668 bytes)
 ok    runtime    ...\runtime\bin\LabVIEWMCP.exe (86 MB)
-ok    pin        v3.2.6 sha256 aab8c2c94058… matches runtime.json
+ok    pin        v3.3.0 sha256 e816d1d2d921… matches runtime.json
 warn  cache      interrupted download (2048 KB) — the next install resumes from the archive cache
 ...
 verdict: USABLE with 1 warning — cache
@@ -288,8 +288,8 @@ node scripts/verify-runtime.mjs --url https://…/labview-mcp.zip --sha256 <hex>
 npm version patch --no-git-tag-version   # and bump ui/package.json to match
 $EDITOR CHANGELOG.md
 npm test && npm pack --dry-run
-git commit -am "release: 1.1.1" && git push origin main
-git tag v1.1.1 && git push origin v1.1.1
+git commit -am "release: 1.1.2" && git push origin main
+git tag v1.1.2 && git push origin v1.1.2
 ```
 
 The workflow verifies on Windows (where this bundle actually runs), refuses a

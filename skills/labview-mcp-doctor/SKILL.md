@@ -21,7 +21,7 @@ The twelve checks, in order:
 | `home` | the state directory exists or can be created | `DSH_HOME` points somewhere unwritable |
 | `launcher` | `launch.mjs` exists and matches the shipped template | restart DSH so the bundle rewrites it |
 | `runtime` | `runtime/bin/LabVIEWMCP.exe` exists and is ≥ 1 MiB | call `labview_mcp_install` |
-| `pin` | `runtime.json` records pin `v3.2.6` and its sha256 | call `labview_mcp_install` to update |
+| `pin` | `runtime.json` records pin `v3.3.0` and its sha256 | call `labview_mcp_install` to update |
 | `version` | `VERSION.txt` agrees with the pin | a hand-placed tree; reinstall |
 | `lock` | no `provision.lock`, or the holder is dead | wait, or delete a lock older than 20 min |
 | `stale` | no `runtime.old-*` trees | the next install prunes them |

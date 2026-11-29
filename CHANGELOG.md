@@ -1,7 +1,29 @@
 # Changelog
 
 The bundle's own version. The LabVIEW MCP runtime it installs is pinned separately
-(`PIN.version` in [`lib/runtime.js`](lib/runtime.js), currently v3.2.6).
+(`PIN.version` in [`lib/runtime.js`](lib/runtime.js), currently v3.3.0).
+
+## 1.1.2 — 2026-11-29
+
+### Changed
+
+- **Upstream runtime pinned to v3.3.0**, up from v3.2.6. Upstream shipped three releases in
+  between: 3.2.8 adopts a fork while saving a running VI's version in place (#161), 3.2.9 holds
+  a message class in memory until it is saved and lists it in the project (#162), and 3.3.0
+  writes the message class's parent link in the helper and gates `ok` on that link and on
+  `execState` (#164). The archive is 65,236,450 bytes with sha256 `e816d1d2…47fd`, hashed
+  locally and matched against the published digest before the pin was written.
+  `labview_mcp_install` — or the next DSH start — replaces an installed 3.2.6 tree on its own,
+  because the recorded pin no longer equals `PIN`.
+- **The published tool surface grew from 124 to 130.** Six tools are new, none removed:
+  `lvai_check_links`, `lvai_remove_from_library`, `lvai_replace_primitive`, `lvai_running_vi`,
+  `lvai_save_for_previous` and `lvai_set_representation` — library membership, link checking,
+  in-place primitive/representation swaps, and reading and saving the VI that is currently
+  running. `tools/list` now measures 295 kB (≈75k tokens), so the reveal gate matters slightly
+  more than it did, and the README and `labview_tools` description say 130 / 75k instead of
+  124 / 70k.
+- The rest of an already-installed tree is unchanged by this release; the running DSH process
+  keeps the pin it loaded at start-up until it is restarted.
 
 ## 1.1.1 — 2026-11-28
 
